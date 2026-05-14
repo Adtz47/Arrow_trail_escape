@@ -1,0 +1,134 @@
+{
+  "theme": "dark",
+  "archetype": "7 (Electric & Neon)",
+  "colors": {
+    "background": "#050510",
+    "surface": "#12131C",
+    "primary": "#00E5FF",
+    "secondary": "#FF007F",
+    "success": "#39FF14",
+    "warning": "#FFEA00",
+    "error": "#FF003C",
+    "text": {
+      "main": "#FFFFFF",
+      "muted": "#8A8D98",
+      "accent": "#00E5FF"
+    },
+    "border": "rgba(255, 255, 255, 0.1)"
+  },
+  "typography": {
+    "headings": {
+      "family": "Unbounded",
+      "weights": ["700", "900"],
+      "tracking": "tracking-tight"
+    },
+    "body": {
+      "family": "Outfit",
+      "weights": ["400", "500", "600"],
+      "tracking": "tracking-normal"
+    },
+    "numbers_and_scores": {
+      "family": "JetBrains Mono",
+      "weights": ["700"],
+      "tracking": "tracking-tighter"
+    }
+  },
+  "visual_enhancers": {
+    "shadows": {
+      "neon_cyan": "0 0 15px rgba(0, 229, 255, 0.5)",
+      "neon_cyan_intense": "0 0 30px rgba(0, 229, 255, 0.8)",
+      "neon_pink": "0 0 15px rgba(255, 0, 127, 0.5)",
+      "neon_pink_intense": "0 0 30px rgba(255, 0, 127, 0.8)"
+    },
+    "borders": {
+      "radius": {
+        "tile": "16px",
+        "button": "9999px",
+        "modal": "24px"
+      },
+      "width": "2px"
+    },
+    "surfaces": {
+      "glass": "backdrop-blur-xl bg-black/60 border border-white/10",
+      "tactile_tile": "bg-[#12131C] border-2 border-[#1E1F2E] shadow-[inset_0_-4px_0_rgba(0,0,0,0.5)]",
+      "tactile_tile_active": "bg-[#12131C] border-2 border-[#00E5FF] shadow-[0_0_15px_rgba(0,229,255,0.5),inset_0_-4px_0_rgba(0,229,255,0.2)]"
+    }
+  },
+  "grids_and_layouts": {
+    "game_board": {
+      "strategy": "perfect_square_grid",
+      "classes": "grid gap-2 w-full max-w-md mx-auto aspect-square p-4 bg-white/5 rounded-2xl border border-white/10"
+    },
+    "level_select": {
+      "strategy": "bento_grid",
+      "classes": "grid grid-cols-4 gap-4 p-6"
+    }
+  },
+  "motion": {
+    "tiles": {
+      "tap": "scale: 0.9, transition: { type: 'spring', stiffness: 400, damping: 10 }",
+      "shoot": "layout animation via framer-motion layout prop",
+      "appear": "scale: [0, 1], opacity: [0, 1]"
+    },
+    "modals": {
+      "enter": "y: [50, 0], opacity: [0, 1]"
+    },
+    "particles": {
+      "library": "tsparticles",
+      "usage": "trigger burst of colored particles (cyan/pink) on arrow elimination"
+    }
+  },
+  "components": [
+    {
+      "name": "Tile",
+      "description": "Interactive game board cell. Can be empty or contain an Arrow.",
+      "styles": "relative flex items-center justify-center rounded-xl bg-[#12131C] border-b-4 border-r-2 border-[#0A0A10] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all",
+      "active_styles": "border-[#00E5FF] shadow-[0_0_15px_rgba(0,229,255,0.5)]"
+    },
+    {
+      "name": "Button",
+      "description": "Primary action button with heavy tactile game feel.",
+      "styles": "relative rounded-full font-headings font-bold text-lg py-4 px-8 bg-gradient-to-r from-[#00E5FF] to-[#00B3FF] text-black border-b-4 border-[#0088CC] active:border-b-0 active:translate-y-1 transition-all shadow-[0_0_20px_rgba(0,229,255,0.4)]"
+    }
+  ],
+  "accessibility": {
+    "contrast": "Ensure white text over dark neon surfaces.",
+    "haptics": "Simulate haptics visually with strong spring animations on tap.",
+    "test_ids": "Ensure all interactable elements have data-testid (e.g., data-testid='level-1-button', data-testid='play-button')"
+  },
+  "media": {
+    "image_urls": {
+      "backgrounds": [
+        {
+          "url": "https://images.unsplash.com/photo-1587669916490-c55ec1b1ce4a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDV8MHwxfHNlYXJjaHwyfHxkYXJrJTIwZ2xvd2luZyUyMHNwYWNlJTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3Nzg3MzQ5Nzd8MA&ixlib=rb-4.1.0&q=85",
+          "category": "app_background",
+          "description": "Deep space background for Splash and Menus. Use with opacity overlay (bg-black/80)."
+        }
+      ],
+      "icons": [
+        {
+          "url": "https://images.unsplash.com/photo-1623543965216-64e0dae5bfc0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NjV8MHwxfHNlYXJjaHwyfHxuZW9uJTIwYXJyb3dzfGVufDB8fHx8MTc3ODczNDk3N3ww&ixlib=rb-4.1.0&q=85",
+          "category": "neon_arrow_reference",
+          "description": "Reference for neon arrow glow. Do not use directly as an asset, but as a texture or reference for styling."
+        },
+        {
+          "url": "https://images.pexels.com/photos/12198525/pexels-photo-12198525.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+          "category": "shop_coin",
+          "description": "Coin pack visual for the Shop screen. Mask or crop tightly to use as a 3D asset."
+        }
+      ]
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the Electric & Neon Archetype (Dark Mode). Do not use white backgrounds.",
+    "Implement the 'Unbounded' font for headings and 'Outfit' for standard text. Use 'JetBrains Mono' for moves and coin counters.",
+    "Build the game board as a responsive square grid. Use framer-motion to handle the arrow shooting animations (layout animations for position changes).",
+    "Use react-tsparticles for elimination explosion effects. Configure them to emit cyan and pink glowing dots.",
+    "Implement custom tactile buttons using pure HTML/Tailwind. They must look like physical game buttons (border-b-4 that compresses on active state).",
+    "Include 'lucide-react' for basic icons like Settings, Back, Pause. Add a drop-shadow to them to fit the neon theme.",
+    "For the arrows inside the tiles, use SVG paths with thick strokes and drop-shadows to simulate neon tubes.",
+    "Ensure all buttons and game board tiles have descriptive data-testid attributes.",
+    "Avoid standard Shadcn components for the main gameplay UI; use raw Tailwind for a highly custom game feel. You can use Shadcn for Settings Dialog or Shop Modals.",
+    "On the Level Select screen, use the bento grid strategy. Locked levels should have 0.5 opacity and a gray border. Unlocked should glow."
+  ]
+}
