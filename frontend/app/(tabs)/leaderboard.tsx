@@ -11,10 +11,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS, SPACING } from '../src/theme';
-import { api } from '../src/api/client';
-import { useAuth } from '../src/auth/AuthContext';
-import { loadProgress } from '../src/storage/progress';
+import { COLORS, SPACING } from '../../src/theme';
+import { api } from '../../src/api/client';
+import { useAuth } from '../../src/auth/AuthContext';
+import { loadProgress } from '../../src/storage/progress';
 
 type Row = {
   user_id: string;
@@ -210,6 +210,7 @@ const styles = StyleSheet.create({
   scroll: {
     padding: SPACING.lg,
     paddingTop: SPACING.md,
+    paddingBottom: 100,
   },
   sectionTitle: {
     color: COLORS.textMuted,

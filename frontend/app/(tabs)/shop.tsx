@@ -19,10 +19,10 @@ import Animated, {
   withSequence,
   Easing,
 } from 'react-native-reanimated';
-import { COLORS, SPACING } from '../src/theme';
-import { GameButton } from '../src/components/GameButton';
-import { loadProgress, saveProgress } from '../src/storage/progress';
-import { UserProgress } from '../src/game/types';
+import { COLORS, SPACING } from '../../src/theme';
+import { GameButton } from '../../src/components/GameButton';
+import { loadProgress, saveProgress } from '../../src/storage/progress';
+import { UserProgress } from '../../src/game/types';
 import * as Haptics from 'expo-haptics';
 
 type Pack = {
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: SPACING.lg,
-    paddingBottom: SPACING.xxl,
+    paddingBottom: 100,
   },
   heroBlock: {
     alignItems: 'center',

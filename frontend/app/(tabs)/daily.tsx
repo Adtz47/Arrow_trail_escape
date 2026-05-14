@@ -11,12 +11,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS, SPACING } from '../src/theme';
-import { GameButton } from '../src/components/GameButton';
-import { dailyLevel } from '../src/game/levelGenerator';
-import { api } from '../src/api/client';
-import { useAuth } from '../src/auth/AuthContext';
-import { loadProgress, saveProgress } from '../src/storage/progress';
+import { COLORS, SPACING } from '../../src/theme';
+import { GameButton } from '../../src/components/GameButton';
+import { dailyLevel } from '../../src/game/levelGenerator';
+import { api } from '../../src/api/client';
+import { useAuth } from '../../src/auth/AuthContext';
+import { loadProgress, saveProgress } from '../../src/storage/progress';
 
 function todayStr(): string {
   const d = new Date();
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   },
   scroll: {
     padding: SPACING.lg,
-    paddingBottom: SPACING.xxl,
+    paddingBottom: 100,
   },
   heroCard: {
     backgroundColor: COLORS.surface,
