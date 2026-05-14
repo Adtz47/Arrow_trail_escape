@@ -24,6 +24,7 @@ Same chain-reaction rules — tap arrow → fires in pointed direction → trigg
 
 ## Backend Endpoints (`/api`)
 - `GET /health`, `GET /`
+- `GET /config/auth` — exposes which auth provider is active (custom Google OAuth if env vars are set, otherwise Emergent fallback)
 - **Auth:** `POST /auth/session`, `GET /auth/me`, `POST /auth/logout`
 - **Progress:** `POST /progress/sync`, `GET /progress/{userId}`
 - **Levels:** `POST /levels/record`, `GET /leaderboard?limit=50`
@@ -63,6 +64,19 @@ Same chain-reaction rules — tap arrow → fires in pointed direction → trigg
 - Rewarded ads → hints/coins (Alert + setTimeout placeholder)
 - Coin packs → hint bundles
 - Daily reward placeholder
+
+## Smart Enhancement
+- Daily challenge + leaderboard = persistent retention loop (one fresh puzzle every 24h drives daily opens; leaderboard competition creates social pressure to log in via Google for credited rank).
+main only as a level-completion reward currency
+
+## Google OAuth Production Setup
+Developers can deploy with their own Google Cloud project by setting these in `/app/backend/.env`:
+```
+GOOGLE_OAUTH_CLIENT_ID="<your client id>"
+GOOGLE_OAUTH_CLIENT_SECRET="<your client secret>"
+GOOGLE_OAUTH_REDIRECT_URI="https://yourdomain.com/auth/callback"
+```
+When all three are set, `/api/config/auth` reports `provider: "google_oauth"` so the frontend can switch to the custom flow. Empty values fall back to the Emergent-managed flow which works out of the box.
 
 ## Smart Enhancement
 - Daily challenge + leaderboard = persistent retention loop (one fresh puzzle every 24h drives daily opens; leaderboard competition creates social pressure to log in via Google for credited rank).

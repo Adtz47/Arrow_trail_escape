@@ -228,6 +228,14 @@ export default function GameScreen() {
 
   const handleHint = useCallback(async () => {
     if (isAnimatingRef.current || winData || lost) return;
+
+    // If out of hints, redirect to shop to watch ads
+    const p = await loadProgress();
+    if (p.hints <= 0) {
+      router.push('/shop');
+      return;
+    }
+
     // Find best move: try every arrow; pick the one that eliminates the most arrows
     let best: { pos: Position; killed: number } | null = null;
     for (let r = 0; r < grid.length; r++) {
@@ -244,23 +252,15 @@ export default function GameScreen() {
     }
     if (!best) return;
 
-    // Charge a hint OR use coins
-    const p = await loadProgress();
-    if (p.hints > 0) {
-      p.hints -= 1;
-    } else if (p.coins >= 50) {
-      p.coins -= 50;
-    } else {
-      // Show inline notice via lost state? Easier: just highlight free for first time
-      // For now, allow free if no coins (don't block UX)
-    }
-    await saveProgress(p);
-    setHints(p.hints);
-    setCoins(p.coins);
+    // Consume one hint
+    const updated = { ...p, hints: p.hints - 1 };
+    await saveProgress(updated);
+    setHints(updated.hints);
 
     triggerHaptic(Haptics.ImpactFeedbackStyle.Light);
+    void playSfx('hint');
     setHintCell(best.pos);
-  }, [grid, winData, lost, triggerHaptic]);
+  }, [grid, winData, lost, triggerHaptic, router]);
 
   const handleRestart = useCallback(() => {
     triggerHaptic(Haptics.ImpactFeedbackStyle.Medium);
@@ -404,7 +404,7 @@ export default function GameScreen() {
         >
           <Ionicons name="bulb" size={20} color={COLORS.warning} />
           <Text style={[styles.controlBtnText, { color: COLORS.warning }]}>
-            Hint {hints > 0 ? `(${hints})` : '· 50¢'}
+            {hints > 0 ? `Hint (${hints})` : 'Get Hints'}
           </Text>
         </TouchableOpacity>
       </View>

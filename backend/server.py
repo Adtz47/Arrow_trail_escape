@@ -24,6 +24,18 @@ api_router = APIRouter(prefix="/api")
 
 SESSION_DATA_URL = "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data"
 
+# ---------------------------------------------------------------------------
+# Google OAuth — placeholders for production deployment.
+# These are loaded from .env. When unset, the app uses the Emergent-managed
+# Google Auth flow as a fallback (no Google Cloud setup needed for dev).
+# To deploy with your own Google Cloud project, set these in .env:
+#   GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, GOOGLE_OAUTH_REDIRECT_URI
+# ---------------------------------------------------------------------------
+GOOGLE_OAUTH_CLIENT_ID = os.environ.get("GOOGLE_OAUTH_CLIENT_ID", "").strip()
+GOOGLE_OAUTH_CLIENT_SECRET = os.environ.get("GOOGLE_OAUTH_CLIENT_SECRET", "").strip()
+GOOGLE_OAUTH_REDIRECT_URI = os.environ.get("GOOGLE_OAUTH_REDIRECT_URI", "").strip()
+GOOGLE_OAUTH_CONFIGURED = bool(GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET)
+
 
 # ---------- Models ----------
 
@@ -122,6 +134,21 @@ async def ensure_indexes():
 @api_router.get("/")
 async def root():
     return {"app": "Arrows Puzzle Escape", "status": "ok"}
+
+
+@api_router.get("/config/auth")
+async def auth_config():
+    """Tells the frontend which auth provider is active.
+    Frontend can use this to decide whether to render the Emergent flow
+    (fallback) or your own custom Google OAuth flow.
+    """
+    return {
+        "provider": "google_oauth" if GOOGLE_OAUTH_CONFIGURED else "emergent_oauth",
+        "google_oauth_configured": GOOGLE_OAUTH_CONFIGURED,
+        "google_client_id": GOOGLE_OAUTH_CLIENT_ID or None,
+        "google_redirect_uri": GOOGLE_OAUTH_REDIRECT_URI or None,
+        "emergent_auth_url": "https://auth.emergentagent.com",
+    }
 
 
 @api_router.get("/health")
