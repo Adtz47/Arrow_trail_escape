@@ -18,9 +18,11 @@ import { GameButton } from '../src/components/GameButton';
 import { COLORS, SPACING } from '../src/theme';
 import { loadProgress } from '../src/storage/progress';
 import { LEVELS } from '../src/data/levels';
+import { useAuth } from '../src/auth/AuthContext';
 
 export default function Home() {
   const router = useRouter();
+  const { user: authUser } = useAuth();
   const [coins, setCoins] = useState(0);
   const [stars, setStars] = useState(0);
   const [nextLevel, setNextLevel] = useState(1);
@@ -111,6 +113,27 @@ export default function Home() {
         <View style={styles.topStats}>
           <StatChip icon="star" color={COLORS.star} value={stars} testID="home-stars-chip" />
           <StatChip icon="cash" color={COLORS.coin} value={coins} testID="home-coins-chip" />
+          {authUser ? (
+            <TouchableOpacity
+              style={styles.profileChip}
+              onPress={() => router.push('/settings')}
+              testID="home-profile-chip"
+            >
+              <Ionicons name="person-circle" size={22} color={COLORS.primary} />
+              <Text style={styles.profileName} numberOfLines={1}>
+                {authUser.name?.split(' ')[0] ?? 'Player'}
+              </Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              style={styles.profileChip}
+              onPress={() => router.push('/login')}
+              testID="home-signin-chip"
+            >
+              <Ionicons name="log-in-outline" size={18} color={COLORS.primary} />
+              <Text style={[styles.profileName, { color: COLORS.primary }]}>SIGN IN</Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
             style={styles.iconBtn}
             onPress={() => router.push('/settings')}
@@ -159,6 +182,39 @@ export default function Home() {
             testID="shop-button"
             icon={<Ionicons name="bag-handle" size={16} color={COLORS.text} />}
           />
+        </View>
+
+        {/* Daily + Leaderboard tiles */}
+        <View style={styles.tileRow}>
+          <TouchableOpacity
+            style={[styles.featureTile, styles.dailyTile]}
+            onPress={() => router.push('/daily')}
+            testID="home-daily-tile"
+          >
+            <View style={styles.featureIcon}>
+              <Ionicons name="flash" size={22} color={COLORS.secondary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.featureLabel}>DAILY</Text>
+              <Text style={styles.featureSub}>Today&apos;s challenge</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.featureTile, styles.leaderTile]}
+            onPress={() => router.push('/leaderboard')}
+            testID="home-leaderboard-tile"
+          >
+            <View style={[styles.featureIcon, { backgroundColor: 'rgba(255,215,0,0.1)' }]}>
+              <Ionicons name="trophy" size={22} color={COLORS.star} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.featureLabel}>RANKS</Text>
+              <Text style={styles.featureSub}>Global leaderboard</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={COLORS.textMuted} />
+          </TouchableOpacity>
         </View>
 
         <Text style={styles.footer} testID="home-footer">
@@ -268,6 +324,69 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  profileChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: 'rgba(0,229,255,0.08)',
+    borderWidth: 1,
+    borderColor: COLORS.primary + '30',
+    maxWidth: 130,
+  },
+  profileName: {
+    color: COLORS.text,
+    fontWeight: '800',
+    fontSize: 13,
+    flexShrink: 1,
+  },
+  tileRow: {
+    marginTop: SPACING.lg,
+    gap: SPACING.sm,
+  },
+  featureTile: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    backgroundColor: COLORS.surface,
+    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+  },
+  dailyTile: {
+    borderColor: COLORS.secondary + '40',
+    shadowColor: COLORS.secondary,
+    shadowOpacity: 0.3,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 6,
+  },
+  leaderTile: {
+    borderColor: 'rgba(255,215,0,0.3)',
+  },
+  featureIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,0,127,0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  featureLabel: {
+    color: COLORS.text,
+    fontSize: 14,
+    fontWeight: '900',
+    letterSpacing: 1.5,
+  },
+  featureSub: {
+    color: COLORS.textMuted,
+    fontSize: 12,
+    marginTop: 2,
   },
   titleBlock: {
     alignItems: 'center',

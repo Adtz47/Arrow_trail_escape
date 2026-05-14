@@ -1,4 +1,5 @@
 import { LevelDef } from '../game/types';
+import { buildExtendedLevels } from '../game/levelGenerator';
 
 /**
  * Handcrafted levels for Arrows Puzzle Escape.
@@ -9,6 +10,12 @@ import { LevelDef } from '../game/types';
  *  26-30: Hard (6x6, tight move limits)
  */
 export const LEVELS: LevelDef[] = [
+  ...buildBaseLevels(),
+  ...buildExtendedLevels(31, 20),
+];
+
+function buildBaseLevels(): LevelDef[] {
+  return [
   // 1 — first chain: tap right arrow, hits down arrow
   {
     id: 1,
@@ -514,6 +521,7 @@ export const LEVELS: LevelDef[] = [
     optimalMoves: 2,
   },
 ];
+}
 
 export function getLevel(id: number): LevelDef | undefined {
   return LEVELS.find((l) => l.id === id);

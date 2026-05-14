@@ -1,0 +1,59 @@
+{
+  "summary": "Iteration 2 testing — backend 21/21 pytest pass (incl. new auth + daily + leaderboard-name suites). Frontend new screens (Daily, Leaderboard, Login, Settings auth card) render correctly with all expected testIDs. Home now shows SIGN IN chip + DAILY/RANKS tiles + '50 HANDCRAFTED LEVELS' footer. Levels screen scrolls to level-50-button. CRITICAL BUG found: game.tsx referenced an undeclared `isDaily` (also `dateStr`) symbol AND looked up daily level IDs (9XXX) via getLevel which only knows LEVELS 1-50, so the Daily challenge route crashed with `ReferenceError: isDaily is not defined`. T1 patched both (declared isDaily/dailyDateStr from params, memoized level, branched to dailyLevel() when daily=1). 6x6 daily grid now renders BUT a follow-up bug surfaced: 'Maximum update depth exceeded' loop + MOVES counter starts at maxMoves/maxMoves on mount, so the daily puzzle is technically unplayable until the useEffect dep chain in game.tsx is stabilised. Non-daily flow (LEVELS 1-50) is unaffected.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "app/game.tsx",
+        "issue": "ReferenceError: `isDaily` (and `dateStr`) used at lines 183, 280, 290 without being declared. Daily challenge route fully crashed with red-screen. PARTIAL FIX applied by T1 (declared isDaily from params + memoized level + branched to dailyLevel() when daily=1). Verify the patch.",
+        "testID": "daily-play-button -> game",
+        "priority": "CRITICAL"
+      },
+      {
+        "component": "app/game.tsx",
+        "issue": "After T1's patch, the daily route renders a 6x6 grid but the console reports 'Maximum update depth exceeded' and HUD shows MOVES=maxMoves/maxMoves on mount (level appears auto-exhausted). Likely an useEffect dependency chain re-runs because a state setter changes a value that is in its own deps. Inspect the effects that reset `grid`, `tileStates`, `moves` and `coins` — esp. ones with `level` or `tileStates` in deps. Pre-existing non-daily levels still work fine.",
+        "testID": "tile-r-c",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Daily challenge end-to-end (Home -> /daily -> START CHALLENGE -> 6x6 game -> WIN -> /api/daily/submit -> appears in /api/daily/leaderboard)",
+        "issue": "Blocked by the render-loop bug above; could not complete a win run. /api/daily/submit DOES work (verified by pytest + multiple daily-row-N entries already in production data) but the user cannot trigger a submit through UI right now.",
+        "affected_testIDs": ["daily-play-button", "tile-r-c", "arrow-r-c", "win-modal", "daily-row-0"]
+      }
+    ],
+    "design_issues": [
+      {"screen": "global", "issues": ["Pre-existing RN-Web deprecations (shadow*, textShadow*, props.pointerEvents) still emit warnings — cosmetic.", "Console reports 403 errors on 6 unknown resources at page load (likely tunnel/dev-tooling assets) — does not affect functionality."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_arrows_api.py",
+    "/app/backend/tests/test_iter2_auth_daily.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Stabilise the useEffect dependency chain in app/game.tsx so that switching to a memoised `level` doesn't cause 'Maximum update depth exceeded' and pre-fill moves to maxMoves on mount. Likely culprits: effects that depend on `level` AND set state derived from `level` (grid/tileStates/moves). Consider initialising state lazily and resetting only when `level.id` changes (use levelId as effect dep, not the level object).",
+    "Review T1's patch in app/game.tsx (lines ~31, ~52-60): added `import { dailyLevel } from '../src/game/levelGenerator'`, plus `const isDaily = params.daily === '1'`, `const dailyDateStr = useMemo(...)`, and `const level = useMemo(() => isDaily ? dailyLevel(dailyDateStr) : (getLevel(levelId) || LEVELS[0]), [isDaily, dailyDateStr, levelId])`.",
+    "Optional (carry-over): silence RN-Web deprecation warnings; tighten userId validation with Field(min_length=1).",
+    "Optional: verify expo-av sounds actually play on win/lose/fire/hint when network reaches Pixabay (env-dependent, by design no-op otherwise — confirmed silent failure path)."
+  ],
+  "critical_code_review_comments": [
+    "Backend server.py iteration 2 additions are clean: auth/session falls back to anon_*@arrows.local when upstream session-data returns 404 (verified in backend logs) — matches spec. Sessions use TTL index via expireAfterSeconds=0. Indexes added on daily_results (dateStr+userId unique, dateStr+stars+moves for board sort).",
+    "Daily submission upsert correctly keeps only the best result per user/day (stars DESC then moves ASC). Verified with 3 sequential submits in pytest.",
+    "Leaderboard pipeline now projects `name` from user_progress (set during authed /progress/sync) — verified by sync-then-query test.",
+    "Frontend auth: AuthContext correctly parses session_id from hash/query, exchanges via SESSION_DATA_URL with X-Session-ID, finalises via /api/auth/session, stores token via tokenStore. PLAY AS GUEST returns to /. Backend accepts arbitrary token even when session-data 404s (per design).",
+    "Daily screen displays correct hero (GRID 6x6, ARROWS 4, OPTIMAL 1) and daily leaderboard with real entries (anon_*, Guest)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter2_auth_daily.py (new — 11 tests for auth/daily/leaderboard)",
+    "/app/frontend/app/game.tsx (added dailyLevel import + isDaily/dailyDateStr/memoised level derived from params — partial fix; render loop still present)"
+  ],
+  "success_rate": {"backend": "100% (21/21)", "frontend": "~78% (daily challenge unplayable; everything else verified)"},
+  "seed_data_creation": "pytest creates TEST_user_*, TEST_lb_*, TEST_daily_tok_* in users/user_progress/user_sessions/daily_results collections. anon_*@arrows.local users are also created by /api/auth/session calls during e2e UI runs.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All iter1 + iter2 backend endpoints fully covered by /app/backend/tests/. Re-run with `pytest /app/backend/tests/ -v`. For frontend, daily challenge gameplay must be retested after the render-loop fix: navigate to /game?levelId=9001&daily=1 and verify MOVES starts at 0/maxMoves, console has no 'Maximum update depth exceeded' errors, tapping an arrow fires the chain, the WIN modal appears, and a row appears in daily-row-N on /daily. Backend POST /api/daily/submit is already proven; the only gap is the UI trigger.",
+  "rca_of_issue": "Root cause #1 (resolved): `isDaily` was referenced 3 times in app/game.tsx but never declared — main agent added the URL flag `daily=1` to /daily->/game navigation in iteration 2 but forgot to pull it from useLocalSearchParams. Result: any visit to /game?...&daily=1 immediately threw ReferenceError and red-screened. Root cause #2 (still open): even with isDaily declared, `dailyLevel()` returns a NEW object on every render. After T1 wrapped it in useMemo with stable deps the object reference is now stable, but the existing useEffects in game.tsx still trigger an infinite reset loop and pre-set MOVES = maxMoves on mount. Likely an effect depends on the `level` object identity OR on a state setter cascade (e.g., moves -> winData -> setMoves). Mitigation: change effect deps to `level.id` (primitive) and reset moves to 0 only when the id changes, not on every render."
+}

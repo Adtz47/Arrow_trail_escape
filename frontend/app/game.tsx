@@ -28,6 +28,7 @@ import { GameButton } from '../src/components/GameButton';
 import { StarRow } from '../src/components/StarRow';
 import { COLORS, SPACING } from '../src/theme';
 import { LEVELS, getLevel } from '../src/data/levels';
+import { dailyLevel } from '../src/game/levelGenerator';
 import {
   buildGridFromLevel,
   fireArrow,
@@ -36,6 +37,9 @@ import {
 } from '../src/game/engine';
 import { Cell, Direction, Grid, Position } from '../src/game/types';
 import { loadProgress, recordLevelResult, saveProgress } from '../src/storage/progress';
+import { playSfx } from '../src/audio/sounds';
+import { api } from '../src/api/client';
+import { useAuth } from '../src/auth/AuthContext';
 
 const WAVE_MS = 380;
 
@@ -48,9 +52,14 @@ type TileState = {
 
 export default function GameScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ levelId?: string }>();
+  const params = useLocalSearchParams<{ levelId?: string; daily?: string }>();
   const levelId = parseInt(params.levelId || '1', 10);
-  const level = getLevel(levelId) || LEVELS[0];
+  const isDaily = params.daily === '1';
+  const dailyDateStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const level = useMemo(
+    () => (isDaily ? dailyLevel(dailyDateStr) : (getLevel(levelId) || LEVELS[0])),
+    [isDaily, dailyDateStr, levelId]
+  );
 
   const [grid, setGrid] = useState<Grid>(() => buildGridFromLevel(level));
   const [tileStates, setTileStates] = useState<TileState[][]>(() =>
@@ -129,6 +138,7 @@ export default function GameScreen() {
 
       isAnimatingRef.current = true;
       triggerHaptic(Haptics.ImpactFeedbackStyle.Heavy);
+      void playSfx('fire');
 
       const result = fireArrow(grid, row, col);
 
@@ -171,15 +181,43 @@ export default function GameScreen() {
           const stars = calcStars(newMoves, level.optimalMoves, level.maxMoves);
           const coinsEarned = 20 + stars * 15;
           triggerHaptic(Haptics.ImpactFeedbackStyle.Heavy);
+          void playSfx('win');
           setWinData({ stars, coins: coinsEarned });
           (async () => {
             const p = await loadProgress();
-            const updated = await recordLevelResult(p, level.id, stars, newMoves, coinsEarned);
-            setCoins(updated.coins);
+            // Daily challenge: persist + submit to leaderboard; don't pollute level grid
+            if (isDaily) {
+              const dateStr = new Date().toISOString().slice(0, 10);
+              const dailyMap = ((p as any).daily as Record<string, any>) || {};
+              const prev = dailyMap[dateStr];
+              const better = !prev || stars > prev.stars || (stars === prev.stars && newMoves < prev.moves);
+              if (better) {
+                (p as any).daily = { ...dailyMap, [dateStr]: { stars, moves: newMoves } };
+                await saveProgress(p);
+              }
+              try {
+                await api.dailySubmit({ dateStr, stars, moves: newMoves });
+              } catch {}
+              setCoins(p.coins);
+            } else {
+              const updated = await recordLevelResult(p, level.id, stars, newMoves, coinsEarned);
+              setCoins(updated.coins);
+              // Cloud sync best effort
+              try {
+                await api.syncProgress({
+                  userId: user?.user_id ?? updated.userId,
+                  coins: updated.coins,
+                  hints: updated.hints,
+                  totalStars: updated.totalStars,
+                  levels: updated.levels,
+                } as any);
+              } catch {}
+            }
           })();
         } else if (newMoves >= level.maxMoves) {
           // Lose
           triggerHaptic(Haptics.ImpactFeedbackStyle.Heavy);
+          void playSfx('lose');
           setLost(true);
         }
       }, totalDuration);
@@ -245,13 +283,17 @@ export default function GameScreen() {
   }, [level, triggerHaptic]);
 
   const handleNext = useCallback(() => {
+    if (isDaily) {
+      router.replace('/daily');
+      return;
+    }
     const nextId = Math.min(level.id + 1, LEVELS.length);
     if (nextId === level.id) {
       router.replace('/levels');
     } else {
       router.replace(`/game?levelId=${nextId}`);
     }
-  }, [level, router]);
+  }, [level, router, isDaily]);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>

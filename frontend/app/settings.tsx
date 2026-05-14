@@ -15,9 +15,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, SPACING } from '../src/theme';
 import { GameButton } from '../src/components/GameButton';
 import { loadProgress, saveProgress, resetProgress } from '../src/storage/progress';
+import { setSoundEnabled, setMusicEnabled } from '../src/audio/sounds';
+import { useAuth } from '../src/auth/AuthContext';
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const { user, signOut } = useAuth();
   const [sound, setSound] = useState(true);
   const [music, setMusic] = useState(true);
   const [haptics, setHaptics] = useState(true);
@@ -79,6 +82,7 @@ export default function SettingsScreen() {
           value={sound}
           onChange={(v) => {
             setSound(v);
+            setSoundEnabled(v);
             update({ soundEnabled: v });
           }}
           testID="settings-sound-switch"
@@ -89,6 +93,7 @@ export default function SettingsScreen() {
           value={music}
           onChange={(v) => {
             setMusic(v);
+            setMusicEnabled(v);
             update({ musicEnabled: v });
           }}
           testID="settings-music-switch"
@@ -296,5 +301,45 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     fontSize: 12,
     marginTop: 4,
+  },
+  userCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    backgroundColor: COLORS.surface,
+    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    marginBottom: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.primary + '30',
+  },
+  userAvatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(0,229,255,0.1)',
+    borderWidth: 2,
+    borderColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  userName: {
+    color: COLORS.text,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  userEmail: {
+    color: COLORS.textMuted,
+    fontSize: 12,
+    marginTop: 2,
+  },
+  signOutBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,0,60,0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
