@@ -1,47 +1,68 @@
-# Arrows Puzzle Escape - PRD
+# Arrows Puzzle Escape - PRD (v2)
 
 ## Overview
-A neon-themed grid-based puzzle game built with React Native/Expo. Players tap arrow tiles to fire them in their pointed direction, creating chain reactions that clear the board.
+A neon-themed grid-based puzzle game built with React Native/Expo. Players tap arrow tiles to fire them in their pointed direction, creating chain reactions that clear the board. Now with daily challenges, cloud sync, leaderboards, and Google sign-in.
 
 ## Tech Stack
-- **Frontend:** Expo Router (React Native), Reanimated, expo-linear-gradient, expo-haptics, AsyncStorage
-- **Backend:** FastAPI + MongoDB (Motor async driver)
-- **State:** AsyncStorage local-first + optional cloud sync
+- **Frontend:** Expo Router, Reanimated, expo-av (audio), expo-secure-store (auth tokens), expo-haptics, expo-linear-gradient
+- **Backend:** FastAPI + MongoDB (Motor async), httpx for OAuth lookup
+- **Auth:** Emergent-managed Google OAuth (auth.emergentagent.com)
+- **State:** AsyncStorage local-first + cloud sync on level completion
 
 ## Game Mechanics
-- Each level has a grid (4×4, 5×5, or 6×6) with arrows pointing in 4 directions.
-- Tapping an arrow fires it; arrows in its path trigger too (chain reaction, BFS wave-by-wave).
-- Win = clear all arrows. Lose = exhaust max moves.
-- 3-star rating: stars = 3 if movesUsed ≤ optimal, 2 if optimal+1, else 1.
-- Reward: 20 + 15 × stars coins per clear.
+Same chain-reaction rules — tap arrow → fires in pointed direction → triggers arrows in line of sight (BFS wave-by-wave). Win = clear all arrows.
 
 ## Screens
-1. **Home (`/`)** — animated neon title, Play CTA, level chips, settings/shop entry
-2. **Level Select (`/levels`)** — bento grid of 30 levels, stars/lock state
-3. **Gameplay (`/game?levelId=N`)** — board, HUD, restart/hint, pause/win/lose modals
-4. **Settings (`/settings`)** — sound, music, haptics, how-to-play, reset
-5. **Shop (`/shop`)** — hint/coin packs (simulated rewarded ads, coin spend)
+1. **Home (`/`)** — animated hero, profile/sign-in chip, Play, Levels, Shop, **Daily tile**, **Leaderboard tile**, settings
+2. **Login (`/login`)** — Continue with Google + Play as Guest
+3. **Levels (`/levels`)** — 50-level bento grid (handcrafted 1-30 + procedurally generated 31-50)
+4. **Game (`/game?levelId=N&daily=0|1`)** — board, HUD, restart/hint, modals; daily mode submits to leaderboard
+5. **Daily (`/daily`)** — date-seeded procedural challenge, daily leaderboard
+6. **Leaderboard (`/leaderboard`)** — global top-50 by stars
+7. **Settings (`/settings`)** — auth card, sound/music/haptics, how-to, reset
+8. **Shop (`/shop`)** — hint/coin packs, simulated rewarded ads
 
 ## Backend Endpoints (`/api`)
-- `GET /` — service info
-- `GET /health` — DB ping
-- `POST /progress/sync` — upsert user progress
-- `GET /progress/{userId}` — fetch progress
-- `POST /levels/record` — record a level completion
-- `GET /leaderboard` — top players by stars
+- `GET /health`, `GET /`
+- **Auth:** `POST /auth/session`, `GET /auth/me`, `POST /auth/logout`
+- **Progress:** `POST /progress/sync`, `GET /progress/{userId}`
+- **Levels:** `POST /levels/record`, `GET /leaderboard?limit=50`
+- **Daily:** `GET /daily/today`, `POST /daily/submit`, `GET /daily/leaderboard?dateStr=YYYY-MM-DD`
 
 ## Data Models
-- `UserProgress`: userId, coins, hints, totalStars, levels (map), settings flags
-- `LevelProgress`: levelId, stars, bestMoves, completed
-- `LevelDef` (frontend constant): id, size, arrows[], maxMoves, optimalMoves, name
+- `users` — user_id, email, name, picture, createdAt
+- `user_sessions` — session_token (PK), user_id, expires_at (TTL index, 7 days)
+- `user_progress` — userId (PK), coins, hints, totalStars, levels, name, updatedAt
+- `daily_results` — (dateStr, userId) compound PK, name, stars, moves, submittedAt
+- `level_results` — userId, levelId, stars, movesUsed, coinsEarned, recordedAt
 
-## Levels
-30 handcrafted levels, difficulty curves from 4×4 single-chain tutorials to 6×6 multi-tap puzzles.
+## Procedural Level Generator (`src/game/levelGenerator.ts`)
+- Mulberry32 deterministic PRNG seeded by string hash
+- Builds solvable puzzles by placing chains of arrows along lines of fire
+- Greedy solver verifies solvability post-generation
+- `dailyLevel(YYYY-MM-DD)` — deterministic per-day challenge
+- `buildExtendedLevels(31, 20)` — pre-generated levels 31-50 at module load
+
+## Audio (`src/audio/sounds.ts`)
+- Loads SFX (tap/fire/win/lose/hint/star) + ambient music from Pixabay CDN
+- Gracefully no-ops if network unreachable
+- Honors sound/music toggles from settings in real time
+
+## Auth Flow
+1. User taps "Continue with Google" → opens `https://auth.emergentagent.com/?redirect=<app>` in WebBrowser
+2. After consent, redirect URL has `#session_id=...`
+3. Frontend exchanges session_id at `demobackend.emergentagent.com/auth/v1/env/oauth/session-data` → session_token
+4. POST /api/auth/session with token → backend upserts user + persists session (7-day TTL)
+5. Token stored in expo-secure-store; subsequent calls send `Authorization: Bearer <token>`
+
+## Test Coverage
+- Backend pytest: 21/21 (10 iter1 + 11 iter2: auth, daily, leaderboard)
+- Frontend E2E: home, daily, leaderboard, settings, login, levels (1-50), game flow
 
 ## Monetization (Simulated)
-- Rewarded ads → +hints / +coins (cooldown gated)
-- Coin packs convert coins → hint bundles
+- Rewarded ads → hints/coins (Alert + setTimeout placeholder)
+- Coin packs → hint bundles
 - Daily reward placeholder
 
-## Auth
-None — local-first random userId generated on first launch.
+## Smart Enhancement
+- Daily challenge + leaderboard = persistent retention loop (one fresh puzzle every 24h drives daily opens; leaderboard competition creates social pressure to log in via Google for credited rank).

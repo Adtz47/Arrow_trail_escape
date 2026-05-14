@@ -53,6 +53,7 @@ type TileState = {
 export default function GameScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ levelId?: string; daily?: string }>();
+  const { user } = useAuth();
   const levelId = parseInt(params.levelId || '1', 10);
   const isDaily = params.daily === '1';
   const dailyDateStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
@@ -114,7 +115,7 @@ export default function GameScreen() {
     setWinData(null);
     setLost(false);
     isAnimatingRef.current = false;
-  }, [levelId, level]);
+  }, [levelId, level.id]);
 
   const remaining = countArrows(grid);
   const movesLeft = level.maxMoves - moves;
