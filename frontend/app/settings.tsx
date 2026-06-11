@@ -61,7 +61,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <LinearGradient colors={['#050510', '#0A0820', '#050510']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#EFF2F9', '#E6E9F3', '#EFF2F9']} style={StyleSheet.absoluteFill} />
 
       <View style={styles.header}>
         <TouchableOpacity
@@ -166,8 +166,8 @@ function Row({
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ false: '#2A2B36', true: COLORS.primary + '80' }}
-        thumbColor={value ? COLORS.primary : '#666'}
+        trackColor={{ false: '#D6DAE3', true: COLORS.primary + '80' }}
+        thumbColor={value ? COLORS.primary : '#F4F6FB'}
         testID={testID}
       />
     </View>
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '900',
     letterSpacing: 3,
-    textShadowColor: COLORS.primary,
+    textShadowColor: 'transparent',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 8,
   },
@@ -209,9 +209,9 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: 'rgba(20,30,60,0.10)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: SPACING.sm,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: '#FFFFFF',
   },
   rowLeft: {
     flexDirection: 'row',
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: 'rgba(0,229,255,0.1)',
+    backgroundColor: 'rgba(91,124,250,0.10)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: SPACING.md,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: '#FFFFFF',
     gap: SPACING.sm,
   },
   tipRow: {
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(0,229,255,0.1)',
+    backgroundColor: 'rgba(91,124,250,0.10)',
     borderWidth: 2,
     borderColor: COLORS.primary,
     alignItems: 'center',

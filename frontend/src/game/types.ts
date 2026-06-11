@@ -1,39 +1,33 @@
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
-export type Cell = {
-  id: string;
-  direction: Direction;
-} | null;
-
-export type Grid = Cell[][];
-
 export type Position = { row: number; col: number };
 
-export type ArrowDef = {
-  row: number;
-  col: number;
+/**
+ * A path-based arrow. `path` is an ordered list of waypoints (grid cells)
+ * defining the shape from TAIL to HEAD. Consecutive waypoints are connected
+ * by an axis-aligned segment (only horizontal or vertical bends — no
+ * diagonals). The arrow exits in `direction` from the HEAD (the last
+ * waypoint). The cells the arrow occupies are all cells covered by those
+ * segments inclusively.
+ */
+export type Arrow = {
+  id: string;
+  path: Position[];
   direction: Direction;
 };
 
 export type LevelDef = {
   id: number;
-  size: number; // grid size NxN
-  arrows: ArrowDef[];
-  maxMoves: number;
-  optimalMoves: number;
+  size: number; // square grid NxN
+  arrows: Arrow[];
+  maxHearts: number;
   name?: string;
-};
-
-export type FireResult = {
-  newGrid: Grid;
-  eliminated: Position[]; // order in which arrows were eliminated (for sequenced animation)
-  chains: Position[][]; // grouped by wave for animation timing
 };
 
 export type LevelProgress = {
   levelId: number;
-  stars: number; // 0-3
-  bestMoves: number; // lowest moves used to clear
+  stars: number;
+  bestMoves: number;
   completed: boolean;
 };
 

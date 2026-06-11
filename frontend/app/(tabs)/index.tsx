@@ -96,7 +96,7 @@ export default function HomeTab() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <LinearGradient colors={['#050510', '#0A0820', '#050510']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#EFF2F9', '#E6E9F3', '#EFF2F9']} style={StyleSheet.absoluteFill} />
 
       <ScrollView
         contentContainerStyle={styles.scroll}
@@ -151,14 +151,15 @@ export default function HomeTab() {
 
         {/* HERO LOGO */}
         <View style={styles.hero}>
-          <Animated.View style={[styles.heroGlow, glowStyle]} />
           <Animated.View style={[styles.heroIconWrap, floatStyle]}>
-            <View style={styles.heroIcon}>
-              <Ionicons name="arrow-forward" size={36} color={COLORS.primary} style={styles.iconShadow} />
-            </View>
+            <Image
+              source={require('../../assets/images/icon.png')}
+              style={styles.heroLogo}
+              testID="game-title"
+            />
           </Animated.View>
-          <Text style={styles.titleMain} testID="game-title">ARROWS</Text>
-          <Text style={styles.titleSub}>PUZZLE ESCAPE</Text>
+          <Text style={styles.titleMain}>ARROW TRAIL</Text>
+          <Text style={styles.titleSub}>ESCAPE</Text>
         </View>
 
         {/* STATS PILLS */}
@@ -334,7 +335,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(0,229,255,0.1)',
+    backgroundColor: 'rgba(91,124,250,0.10)',
     borderWidth: 2,
     borderColor: COLORS.primary,
     alignItems: 'center',
@@ -359,9 +360,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: 'rgba(20,30,60,0.10)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -372,54 +373,31 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.lg,
     position: 'relative',
   },
-  heroGlow: {
-    position: 'absolute',
-    top: -10,
-    width: 200,
-    height: 130,
-    borderRadius: 100,
-    backgroundColor: COLORS.primary,
-    opacity: 0.18,
-  },
   heroIconWrap: {
     marginBottom: SPACING.sm,
   },
-  heroIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: 'rgba(0,229,255,0.1)',
-    borderWidth: 2,
-    borderColor: COLORS.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: COLORS.primary,
-    shadowOpacity: 0.6,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 10,
-  },
-  iconShadow: {
-    textShadowColor: COLORS.primary,
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 14,
+  heroLogo: {
+    width: 104,
+    height: 104,
+    borderRadius: 24,
+    shadowColor: 'rgba(20,30,60,0.5)',
+    shadowOpacity: 0.18,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
   },
   titleMain: {
     fontSize: 38,
     fontWeight: '900',
     color: COLORS.primary,
     letterSpacing: 4,
-    textShadowColor: COLORS.primary,
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 14,
   },
   titleSub: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
     color: COLORS.text,
-    letterSpacing: 5,
-    marginTop: -2,
-    opacity: 0.85,
+    letterSpacing: 6,
+    marginTop: 2,
   },
 
   statsRow: {
@@ -435,7 +413,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
   },
   statPillValue: {
@@ -455,7 +433,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: SPACING.md,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: '#FFFFFF',
     marginBottom: SPACING.lg,
   },
   progressHead: {
@@ -485,7 +463,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: 'rgba(0,229,255,0.1)',
+    backgroundColor: 'rgba(91,124,250,0.10)',
     borderWidth: 1,
     borderColor: COLORS.primary + '50',
   },
@@ -498,7 +476,7 @@ const styles = StyleSheet.create({
   progressBar: {
     height: 8,
     borderRadius: 4,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
   progressFill: {
@@ -525,7 +503,7 @@ const styles = StyleSheet.create({
   },
   playLeft: { flex: 1 },
   playEyebrow: {
-    color: 'rgba(0,0,0,0.6)',
+    color: 'rgba(20,25,40,0.40)',
     fontSize: 11,
     letterSpacing: 3,
     fontWeight: '900',
@@ -537,7 +515,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   playSub: {
-    color: 'rgba(0,0,0,0.7)',
+    color: 'rgba(20,25,40,0.45)',
     fontSize: 13,
     fontWeight: '700',
     marginTop: 2,
@@ -587,7 +565,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: '#FFFFFF',
     shadowOffset: { width: 0, height: 0 },
     shadowRadius: 12,
     shadowOpacity: 0,

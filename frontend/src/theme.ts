@@ -1,26 +1,34 @@
 export const COLORS = {
-  bg: '#050510',
-  bgSecondary: '#0A0A18',
-  surface: '#12131C',
-  surfaceLight: '#1A1B26',
-  border: 'rgba(255,255,255,0.08)',
-  borderActive: '#00E5FF',
+  // Lavender-white background (per Arrows: Puzzle Escape reference)
+  bg: '#ECEEF8',
+  bgSecondary: '#F4F6FB',
+  surface: '#FFFFFF',
+  surfaceLight: '#F4F6FB',
+  border: 'rgba(20,30,60,0.10)',
+  borderActive: '#4A6FE3',
 
-  primary: '#00E5FF',
-  primaryDark: '#0088CC',
-  secondary: '#FF007F',
-  secondaryDark: '#B0005A',
-  success: '#39FF14',
-  warning: '#FFEA00',
-  error: '#FF003C',
+  // Blue-purple "Level N" title color
+  primary: '#4A6FE3',
+  primaryDark: '#3754C9',
+  secondary: '#E8587A',
+  secondaryDark: '#C8456A',
+  success: '#22C55E',
+  warning: '#F59E0B',
+  error: '#EF4444',
 
-  text: '#FFFFFF',
-  textMuted: '#8A8D98',
-  textDim: '#5A5D68',
+  text: '#1A1F3C',
+  textMuted: '#6B7280',
+  textDim: '#9AA3B2',
 
-  star: '#FFD700',
-  starEmpty: '#3A3D48',
-  coin: '#FFD700',
+  star: '#FBBF24',
+  starEmpty: '#D6DAE3',
+  coin: '#FBBF24',
+
+  // Dark navy arrows
+  arrow: '#1A1F3C',
+
+  heart: '#E8587A',
+  heartEmpty: '#D6DAE3',
 };
 
 export const SHADOWS = {

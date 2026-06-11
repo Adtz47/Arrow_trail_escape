@@ -23,6 +23,7 @@ import { COLORS, SPACING } from '../../src/theme';
 import { GameButton } from '../../src/components/GameButton';
 import { loadProgress, saveProgress } from '../../src/storage/progress';
 import { UserProgress } from '../../src/game/types';
+import { showRewardedAd } from '../../src/ads/rewarded';
 import * as Haptics from 'expo-haptics';
 
 type Pack = {
@@ -63,15 +64,12 @@ const HINT_PACKS: Pack[] = [
   },
 ];
 
-const AD_DURATION_MS = 1500; // simulated per-ad watch time
-
 export default function ShopScreen() {
   const router = useRouter();
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [activePack, setActivePack] = useState<Pack | null>(null);
   const [adsWatched, setAdsWatched] = useState(0);
   const [adRunning, setAdRunning] = useState(false);
-  const [adCountdown, setAdCountdown] = useState(0);
   const [completedMessage, setCompletedMessage] = useState<string | null>(null);
 
   const pulse = useSharedValue(1);
@@ -115,37 +113,31 @@ export default function ShopScreen() {
   const watchAd = useCallback(async () => {
     if (!activePack || adRunning) return;
     setAdRunning(true);
-    setAdCountdown(Math.floor(AD_DURATION_MS / 1000));
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
 
-    // Countdown ticks
-    const startedAt = Date.now();
-    const ticker = setInterval(() => {
-      const remainingMs = AD_DURATION_MS - (Date.now() - startedAt);
-      setAdCountdown(Math.max(0, Math.ceil(remainingMs / 1000)));
-    }, 250);
+    // Show a real rewarded ad. Only credit the user if they earned the reward
+    // (watched it through); closing early grants nothing.
+    const earned = await showRewardedAd();
+    setAdRunning(false);
+    if (!earned) return;
 
-    setTimeout(async () => {
-      clearInterval(ticker);
-      const newWatched = adsWatched + 1;
-      setAdsWatched(newWatched);
-      setAdRunning(false);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    const newWatched = adsWatched + 1;
+    setAdsWatched(newWatched);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
 
-      if (newWatched >= activePack.adsRequired) {
-        // Grant hints
-        const p = await loadProgress();
-        const updated = { ...p, hints: p.hints + activePack.hintsReward };
-        await saveProgress(updated);
-        setProgress(updated);
-        setCompletedMessage(`+${activePack.hintsReward} hint${activePack.hintsReward === 1 ? '' : 's'} unlocked!`);
-      }
-    }, AD_DURATION_MS);
+    if (newWatched >= activePack.adsRequired) {
+      // Grant hints
+      const p = await loadProgress();
+      const updated = { ...p, hints: p.hints + activePack.hintsReward };
+      await saveProgress(updated);
+      setProgress(updated);
+      setCompletedMessage(`+${activePack.hintsReward} hint${activePack.hintsReward === 1 ? '' : 's'} unlocked!`);
+    }
   }, [activePack, adRunning, adsWatched]);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <LinearGradient colors={['#050510', '#0A0820', '#050510']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#EFF2F9', '#E6E9F3', '#EFF2F9']} style={StyleSheet.absoluteFill} />
 
       <View style={styles.header}>
         <TouchableOpacity
@@ -285,8 +277,7 @@ export default function ShopScreen() {
 
                 {adRunning ? (
                   <View style={styles.adRunningBox}>
-                    <Text style={styles.adRunningText}>Playing ad...</Text>
-                    <Text style={styles.adCountdown}>{adCountdown}s</Text>
+                    <Text style={styles.adRunningText}>Loading ad...</Text>
                   </View>
                 ) : (
                   <View style={{ marginTop: SPACING.lg, gap: SPACING.sm }}>
@@ -331,7 +322,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '900',
     letterSpacing: 3,
-    textShadowColor: COLORS.primary,
+    textShadowColor: 'transparent',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 8,
   },
@@ -339,9 +330,9 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: 'rgba(20,30,60,0.10)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -391,7 +382,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: 'rgba(0,229,255,0.1)',
+    backgroundColor: 'rgba(91,124,250,0.10)',
     borderWidth: 2,
     borderColor: COLORS.primary,
     alignItems: 'center',
@@ -441,7 +432,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: SPACING.sm,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: '#FFFFFF',
   },
   packHighlight: {
     borderColor: COLORS.primary + '80',
@@ -460,7 +451,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   packIconHighlight: {
-    backgroundColor: 'rgba(0,229,255,0.1)',
+    backgroundColor: 'rgba(91,124,250,0.10)',
   },
   packTitleRow: {
     flexDirection: 'row',
@@ -505,7 +496,7 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.85)',
+    backgroundColor: 'rgba(20,25,40,0.45)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: SPACING.lg,
@@ -529,7 +520,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: 'rgba(0,229,255,0.1)',
+    backgroundColor: 'rgba(91,124,250,0.10)',
     borderWidth: 2,
     borderColor: COLORS.primary,
     alignItems: 'center',
@@ -559,7 +550,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 8,
     borderRadius: 4,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: '#FFFFFF',
     marginTop: SPACING.lg,
     overflow: 'hidden',
   },
@@ -579,7 +570,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: 'rgba(20,30,60,0.10)',
   },
   dotDone: {
     backgroundColor: COLORS.success,
@@ -592,7 +583,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 20,
     borderRadius: 14,
-    backgroundColor: 'rgba(0,229,255,0.08)',
+    backgroundColor: 'rgba(91,124,250,0.10)',
     borderWidth: 1,
     borderColor: COLORS.primary + '50',
     alignItems: 'center',
@@ -609,7 +600,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
-    textShadowColor: COLORS.primary,
+    textShadowColor: 'transparent',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 12,
   },

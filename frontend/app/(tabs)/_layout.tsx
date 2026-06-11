@@ -1,8 +1,8 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
-import { StyleSheet, View, Platform } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '../../src/theme';
 
 function TabIcon({
@@ -23,6 +23,7 @@ function TabIcon({
 }
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
@@ -37,25 +38,13 @@ export default function TabsLayout() {
           marginTop: -2,
         },
         tabBarStyle: {
-          position: 'absolute',
-          backgroundColor:
-            Platform.OS === 'web' ? 'rgba(10,10,24,0.85)' : 'transparent',
+          backgroundColor: '#FFFFFF',
           borderTopWidth: 1,
-          borderTopColor: 'rgba(0,229,255,0.12)',
-          height: 70,
+          borderTopColor: COLORS.border,
+          height: 64 + insets.bottom,
           paddingTop: 6,
-          paddingBottom: Platform.OS === 'ios' ? 18 : 8,
+          paddingBottom: insets.bottom > 0 ? insets.bottom : 8,
         },
-        tabBarBackground:
-          Platform.OS === 'web'
-            ? undefined
-            : () => (
-                <BlurView
-                  tint="dark"
-                  intensity={60}
-                  style={StyleSheet.absoluteFill}
-                />
-              ),
       }}
     >
       <Tabs.Screen
@@ -107,7 +96,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   tabIconWrapActive: {
-    backgroundColor: 'rgba(0,229,255,0.08)',
+    backgroundColor: 'rgba(91,124,250,0.10)',
   },
   activeDot: {
     position: 'absolute',

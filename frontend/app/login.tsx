@@ -43,15 +43,15 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <LinearGradient colors={['#050510', '#0A0820', '#050510']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#EFF2F9', '#E6E9F3', '#EFF2F9']} style={StyleSheet.absoluteFill} />
 
       <View style={styles.container}>
         <View style={styles.logoBlock}>
           <View style={styles.iconCircle}>
             <Ionicons name="arrow-forward" size={42} color={COLORS.primary} style={styles.iconGlow} />
           </View>
-          <Animated.Text style={[styles.title, titleStyle]}>ARROWS</Animated.Text>
-          <Text style={styles.subtitle}>PUZZLE ESCAPE</Text>
+          <Animated.Text style={[styles.title, titleStyle]}>ARROW TRAIL</Animated.Text>
+          <Text style={styles.subtitle}>ESCAPE</Text>
           <View style={styles.divider} />
           <Text style={styles.tagline}>Sign in to sync progress, compete daily,{'\n'}and climb the leaderboard.</Text>
         </View>
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0,229,255,0.08)',
+    backgroundColor: 'rgba(91,124,250,0.10)',
     shadowColor: COLORS.primary,
     shadowOpacity: 0.6,
     shadowRadius: 20,
@@ -111,16 +111,16 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.lg,
   },
   iconGlow: {
-    textShadowColor: COLORS.primary,
+    textShadowColor: 'transparent',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 14,
   },
   title: {
-    fontSize: 48,
+    fontSize: 40,
     fontWeight: '900',
     color: COLORS.primary,
-    letterSpacing: 4,
-    textShadowColor: COLORS.primary,
+    letterSpacing: 3,
+    textShadowColor: 'transparent',
     textShadowOffset: { width: 0, height: 0 },
   },
   subtitle: {
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     letterSpacing: 7,
     marginTop: -2,
-    textShadowColor: COLORS.secondary,
+    textShadowColor: 'transparent',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 8,
   },

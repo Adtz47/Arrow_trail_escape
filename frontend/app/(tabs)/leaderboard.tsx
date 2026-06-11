@@ -58,7 +58,7 @@ export default function LeaderboardScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <LinearGradient colors={['#050510', '#0A0820', '#050510']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#EFF2F9', '#E6E9F3', '#EFF2F9']} style={StyleSheet.absoluteFill} />
 
       <View style={styles.header}>
         <TouchableOpacity
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '900',
     letterSpacing: 3,
-    textShadowColor: COLORS.primary,
+    textShadowColor: 'transparent',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 8,
   },
@@ -150,9 +150,9 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: 'rgba(20,30,60,0.10)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(0,229,255,0.1)',
+    backgroundColor: 'rgba(91,124,250,0.10)',
     borderWidth: 2,
     borderColor: COLORS.primary,
     alignItems: 'center',
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     marginBottom: 6,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.05)',
+    borderColor: '#FFFFFF',
   },
   rank: {
     color: COLORS.textMuted,
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },

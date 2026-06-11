@@ -15,9 +15,15 @@ from datetime import datetime, timezone, timedelta
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-mongo_url = os.environ['MONGO_URL']
+mongo_url = os.environ.get('MONGO_URL')
+db_name = os.environ.get('DB_NAME')
+if not mongo_url or not db_name:
+    raise RuntimeError(
+        "MONGO_URL and DB_NAME must be set (see backend/.env.example). "
+        "Copy it to backend/.env and fill in your MongoDB Atlas connection string."
+    )
 client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+db = client[db_name]
 
 app = FastAPI(title="Arrows Puzzle Escape API")
 api_router = APIRouter(prefix="/api")
@@ -244,15 +250,19 @@ async def auth_logout(authorization: Optional[str] = Header(None)):
 
 @api_router.post("/progress/sync", response_model=UserProgressOut)
 async def sync_progress(payload: UserProgressIn, authorization: Optional[str] = Header(None)):
-    if not payload.userId:
-        raise HTTPException(status_code=400, detail="userId required")
+    # Identity comes from the verified session token, NOT the request body.
+    # This stops anyone from writing to another user's record or spoofing the
+    # leaderboard. Anonymous (unauthenticated) clients keep progress locally and
+    # do not sync to the server.
     user = await get_current_user(authorization)
-    name = user.name if user else ""
+    if not user:
+        raise HTTPException(status_code=401, detail="login required to sync progress")
     doc = payload.model_dump()
+    doc["userId"] = user.user_id        # force authoritative id
+    doc["name"] = user.name
     doc["updatedAt"] = datetime.now(timezone.utc)
-    doc["name"] = name
     await db.user_progress.update_one(
-        {"userId": payload.userId},
+        {"userId": user.user_id},
         {"$set": doc},
         upsert=True,
     )
@@ -260,7 +270,11 @@ async def sync_progress(payload: UserProgressIn, authorization: Optional[str] = 
 
 
 @api_router.get("/progress/{user_id}", response_model=Optional[UserProgressOut])
-async def get_progress(user_id: str):
+async def get_progress(user_id: str, authorization: Optional[str] = Header(None)):
+    # Callers may only read their own progress.
+    user = await get_current_user(authorization)
+    if not user or user.user_id != user_id:
+        raise HTTPException(status_code=403, detail="forbidden")
     doc = await db.user_progress.find_one({"userId": user_id}, {"_id": 0})
     if not doc:
         return None
@@ -268,8 +282,12 @@ async def get_progress(user_id: str):
 
 
 @api_router.post("/levels/record")
-async def record_level(result: LevelResultIn):
+async def record_level(result: LevelResultIn, authorization: Optional[str] = Header(None)):
+    user = await get_current_user(authorization)
+    if not user:
+        raise HTTPException(status_code=401, detail="login required")
     doc = result.model_dump()
+    doc["userId"] = user.user_id        # force authoritative id
     doc["recordedAt"] = datetime.now(timezone.utc)
     await db.level_results.insert_one(doc)
     return {"status": "recorded"}
@@ -355,10 +373,17 @@ async def daily_leaderboard(dateStr: str, limit: int = 50):
 
 app.include_router(api_router)
 
+# CORS only matters for browser/web clients; the native app sends no Origin.
+# Set CORS_ORIGINS in .env as a comma-separated list to restrict web access.
+# Defaults to "*" (open) which is acceptable for a token-authenticated API.
+_cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "*").split(",") if o.strip()]
+_allow_all = _cors_origins == ["*"]
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=["*"],
+    # allow_credentials must be False when origins is "*" (CORS spec); the app
+    # authenticates with Bearer tokens, not cookies, so this is fine.
+    allow_credentials=not _allow_all,
+    allow_origins=_cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )

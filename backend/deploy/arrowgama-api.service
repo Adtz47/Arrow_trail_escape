@@ -1,0 +1,28 @@
+# systemd unit for the Arrows Puzzle Escape backend on CloudPanel.
+# Pre-filled for: arrowgama.analiveagency.com (site user analiveagency-arrowgama, port 8092)
+#
+# Install on the VPS (as root / sudo):
+#   sudo cp /home/analiveagency-arrowgama/htdocs/arrowgama.analiveagency.com/backend/deploy/arrowgama-api.service \
+#           /etc/systemd/system/arrowgama-api.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now arrowgama-api
+#   sudo systemctl status arrowgama-api
+#
+# Logs:  sudo journalctl -u arrowgama-api -f
+
+[Unit]
+Description=Arrows Puzzle Escape API (FastAPI/uvicorn)
+After=network.target
+
+[Service]
+Type=simple
+User=analiveagency-arrowgama
+Group=analiveagency-arrowgama
+WorkingDirectory=/home/analiveagency-arrowgama/htdocs/arrowgama.analiveagency.com/backend
+EnvironmentFile=/home/analiveagency-arrowgama/htdocs/arrowgama.analiveagency.com/backend/.env
+ExecStart=/home/analiveagency-arrowgama/htdocs/arrowgama.analiveagency.com/backend/venv/bin/uvicorn server:app --host 127.0.0.1 --port 8092 --workers 2
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -31,18 +31,20 @@ export const GameButton: React.FC<Props> = ({
       : variant === 'secondary'
       ? ([COLORS.secondary, COLORS.secondaryDark] as const)
       : variant === 'danger'
-      ? ([COLORS.error, '#B0002A'] as const)
-      : (['#1E1F2E', '#0F1018'] as const);
+      ? ([COLORS.error, '#C0392B'] as const)
+      : (['#FFFFFF', '#EDF0F7'] as const);
 
-  const textColor = variant === 'ghost' ? COLORS.text : '#000';
-  const shadowColor =
+  const isGhost = variant === 'ghost';
+  const accent =
     variant === 'primary'
       ? COLORS.primary
       : variant === 'secondary'
       ? COLORS.secondary
       : variant === 'danger'
       ? COLORS.error
-      : '#000';
+      : 'rgba(20,30,60,0.25)';
+
+  const textColor = isGhost ? COLORS.text : '#FFFFFF';
 
   return (
     <TouchableOpacity
@@ -53,8 +55,8 @@ export const GameButton: React.FC<Props> = ({
       style={[
         styles.wrapper,
         small && styles.wrapperSmall,
+        { shadowColor: accent },
         disabled && styles.disabled,
-        { shadowColor },
         style,
       ]}
     >
@@ -62,17 +64,10 @@ export const GameButton: React.FC<Props> = ({
         colors={gradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={[styles.inner, small && styles.innerSmall]}
+        style={[styles.inner, small && styles.innerSmall, isGhost && styles.ghostBorder]}
       >
         {icon}
-        <Text
-          style={[
-            styles.label,
-            small && styles.labelSmall,
-            { color: textColor },
-            variant === 'ghost' && { color: COLORS.text },
-          ]}
-        >
+        <Text style={[styles.label, small && styles.labelSmall, { color: textColor }]}>
           {label}
         </Text>
       </LinearGradient>
@@ -80,8 +75,7 @@ export const GameButton: React.FC<Props> = ({
         style={[
           styles.bottomBar,
           small && styles.bottomBarSmall,
-          { backgroundColor: shadowColor === '#000' ? '#000' : shadowColor },
-          variant === 'ghost' && { backgroundColor: '#000' },
+          { backgroundColor: isGhost ? 'rgba(20,30,60,0.15)' : accent },
         ]}
       />
     </TouchableOpacity>
@@ -91,14 +85,14 @@ export const GameButton: React.FC<Props> = ({
 const styles = StyleSheet.create({
   wrapper: {
     borderRadius: 999,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 12,
-    elevation: 10,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 6,
     position: 'relative',
   },
   wrapperSmall: {
-    shadowRadius: 8,
+    shadowRadius: 6,
   },
   disabled: {
     opacity: 0.5,
@@ -112,6 +106,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
     borderRadius: 999,
     zIndex: 1,
+  },
+  ghostBorder: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   innerSmall: {
     paddingVertical: 9,

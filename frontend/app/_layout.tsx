@@ -8,9 +8,13 @@ import { COLORS } from '../src/theme';
 import { AuthProvider } from '../src/auth/AuthContext';
 import { initAudio, playMusic } from '../src/audio/sounds';
 import { loadProgress } from '../src/storage/progress';
+import { initAds } from '../src/ads/rewarded';
+import { preloadInterstitial } from '../src/ads/interstitial';
 
 export default function RootLayout() {
   useEffect(() => {
+    void initAds();
+    preloadInterstitial();
     (async () => {
       try {
         const p = await loadProgress();

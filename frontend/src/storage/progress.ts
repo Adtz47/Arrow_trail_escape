@@ -6,7 +6,7 @@ const STORAGE_KEY = '@arrows_puzzle_progress_v1';
 const DEFAULT_PROGRESS: UserProgress = {
   userId: '',
   coins: 100,
-  hints: 3,
+  hints: 0,
   levels: {},
   totalStars: 0,
   soundEnabled: true,
